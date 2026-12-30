@@ -16,35 +16,44 @@ Componente de ventana modal reutilizable para Blazor, basado en el tutorial **«
 ## Ejemplo de uso en el componente padre
 
 ```razor
-<button class="btn btn-primary" @onclick="AbrirModal">Ingresar nombre</button>
+@page "/"
 
-<Modal @bind-IsVisible="mostrarModal" OnAccept="ModalOnAccept" OnCancel="ModalOnCancel">
-    <label class="form-label">Nombre</label>
-    <input class="form-control" @bind="nombreIngresado" />
-</Modal>
+<button @onclick="AbrirModal">Ingresar nombre</button>
 
-@if (!string.IsNullOrWhiteSpace(nombreGuardado))
+@if (!string.IsNullOrEmpty(nombreGuardado))
 {
-    <p class="mt-3">Nombre guardado: <strong>@nombreGuardado</strong></p>
+    <p>Hola, @nombreGuardado</p>
 }
 
+<Modal @bind-IsVisible="mostrarModal" 
+    OnAccept="Modal_OnAccept" 
+    OnCancel="Modal_OnCancel">
+
+    <input type="text"
+           @bind="nombreIngresado"
+           @bind:event="oninput"
+           placeholder="Escribí tu nombre..." />
+</Modal>
+
 @code {
-    private bool mostrarModal;
+    private bool mostrarModal = false;
     private string nombreIngresado = string.Empty;
     private string nombreGuardado = string.Empty;
 
     private void AbrirModal()
     {
+        nombreIngresado = nombreGuardado;
         mostrarModal = true;
     }
 
-    private void ModalOnAccept()
+    private void Modal_OnAccept()
     {
+        //Ejemplo: Persistir en base de datos
         nombreGuardado = nombreIngresado;
     }
 
-    private void ModalOnCancel()
+    private void Modal_OnCancel()
     {
-        // No se impactan cambios en el padre
+        
     }
 }
