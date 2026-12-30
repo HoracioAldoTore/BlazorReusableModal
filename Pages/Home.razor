@@ -1,0 +1,41 @@
+﻿@page "/"
+
+<button @onclick="AbrirModal">Ingresar nombre</button>
+
+@if (!string.IsNullOrEmpty(nombreGuardado))
+{
+    <p>Hola, @nombreGuardado</p>
+}
+
+<Modal @bind-IsVisible="mostrarModal" 
+    OnAccept="Modal_OnAccept" 
+    OnCancel="Modal_OnCancel">
+
+    <input type="text"
+           @bind="nombreIngresado"
+           @bind:event="oninput"
+           placeholder="Escribí tu nombre..." />
+</Modal>
+
+@code {
+    private bool mostrarModal = false;
+    private string nombreIngresado = string.Empty;
+    private string nombreGuardado = string.Empty;
+
+    private void AbrirModal()
+    {
+        nombreIngresado = nombreGuardado;
+        mostrarModal = true;
+    }
+
+    private void Modal_OnAccept()
+    {
+        //Ejemplo: Persistir en base de datos
+        nombreGuardado = nombreIngresado;
+    }
+
+    private void Modal_OnCancel()
+    {
+        
+    }
+}

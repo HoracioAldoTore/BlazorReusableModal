@@ -1,0 +1,61 @@
+﻿@if (IsVisible)
+{
+    <div class="custom-modal-backdrop">
+        <div class="custom-modal-container">
+            <div class="custom-modal-header">
+                <div class="custom-modal-actions">
+                    <button class="custom-modal-btn custom-modal-accept" @onclick="HandleAccept" aria-label="Aceptar" title="Aceptar">&#10003;</button>
+                    <button class="custom-modal-btn custom-modal-close" @onclick="HandleCancel" aria-label="Cerrar" title="Cerrar">&times;</button>
+                </div>
+            </div>
+
+            <div class="custom-modal-body">
+                @ChildContent
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    // Controla si la ventana modal se muestra u oculta
+    [Parameter] public bool IsVisible { get; set; }
+
+    // Notifica al componente padre cuando cambia IsVisible (habilita @bind-IsVisible)
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    // Contenido HTML o componentes variables que se renderizan en el cuerpo del modal
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    // Evento opcional que se dispara al hacer clic en Aceptar (✓)
+    [Parameter] public EventCallback OnAccept { get; set; }
+
+    // Evento opcional que se dispara al hacer clic en Cerrar/Cancelar (×)
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    // Ejecuta la lógica de aceptación del padre (si fue definida) y luego cierra el modal
+    private async Task HandleAccept()
+    {
+        if (OnAccept.HasDelegate)
+        {
+            await OnAccept.InvokeAsync();
+        }
+        await Close();
+    }
+
+    // Ejecuta la lógica de cancelación del padre (si fue definida) y luego cierra el modal
+    private async Task HandleCancel()
+    {
+        if (OnCancel.HasDelegate)
+        {
+            await OnCancel.InvokeAsync();
+        }
+        await Close();
+    }
+
+    // Oculta la ventana modal y sincroniza el nuevo estado con el componente padre
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+}
