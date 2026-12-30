@@ -2,6 +2,8 @@
 
 Componente de ventana modal reutilizable para Blazor, basado en el tutorial **«Una ventana modal, mil usos en Blazor»** (`https://youtu.be/3ja8QUyBlMQ`) de **@ProgramaTore**.
 
+[![Una ventana modal, mil usos en Blazor](https://img.youtube.com/vi/3ja8QUyBlMQ/maxresdefault.jpg)](https://youtu.be/3ja8QUyBlMQ)
+
 ## Características
 
 - **Contenido dinámico (`ChildContent`)**: acepta HTML, formularios o componentes Razor (por ejemplo, un campo de entrada, una alerta o el clásico componente Contador) adaptándose a lo que se inyecte.
