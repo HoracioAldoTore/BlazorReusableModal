@@ -1,44 +1,53 @@
-# Modal Multiuso en Blazor
+# BlazorReusableModal
 
-Componente de ventana modal reutilizable para Blazor, basado en el tutorial **«Una ventana modal, mil usos en Blazor»** (`https://youtu.be/3ja8QUyBlMQ`) de **@ProgramaTore**.
+Componente de ventana modal reutilizable y multiuso para Blazor, evolucionado a partir de [`BlazorModalWindow`](https://github.com/HoracioAldoTore/BlazorModalWindow) y acompañado por el video [**Una ventana modal, mil usos en Blazor**](https://youtu.be/3ja8QUyBlMQ) (**@ProgramaTore**).
 
 [![Una ventana modal, mil usos en Blazor](https://img.youtube.com/vi/3ja8QUyBlMQ/maxresdefault.jpg)](https://youtu.be/3ja8QUyBlMQ)
 
-## Características
+## Por qué esta versión
 
-- **Contenido dinámico (`ChildContent`)**: acepta HTML, formularios o componentes Razor (por ejemplo, un campo de entrada, una alerta o el clásico componente Contador) adaptándose a lo que se inyecte.
-- **Visibilidad bidireccional (`@bind-IsVisible`)**: combina el parámetro `IsVisible` (`bool`) con `IsVisibleChanged` (`EventCallback<bool>`).
-- **Eventos de confirmación y cancelación**: expone `OnAccept` y `OnCancel` (`EventCallback`) bajo el patrón publicador-suscriptor para notificar al componente padre.
+- **Contenido desacoplado (`ChildContent`)**: inyecta inputs, alertas o componentes completos (como el contador) sin modificar el modal.
+- **Estado bidireccional (`@bind-IsVisible`)**: sincroniza apertura y cierre entre padre e hijo mediante `IsVisible` e `IsVisibleChanged`.
+- **Eventos explícitos (`OnAccept` / `OnCancel`)**: separa la confirmación (persistencia o actualización de estado) de la cancelación sin mutar datos del padre.
+- **Edición segura**: en el ejemplo se copia el valor actual al abrir y solo se confirma en `Modal_OnAccept`.
 
-## Estructura sugerida
+## API del componente
 
-- `Shared/Modal.razor`: definición del componente modal.
-- `Pages/Home.razor` (o componente padre): ejemplo de uso con `@bind-IsVisible`, `ChildContent` y manejadores de eventos.
+| Miembro | Tipo | Propósito |
+| :--- | :--- | :--- |
+| `IsVisible` | `bool` | Controla si el modal se renderiza. |
+| `IsVisibleChanged` | `EventCallback<bool>` | Habilita el enlace bidireccional `@bind-IsVisible`. |
+| `ChildContent` | `RenderFragment?` | Contenido dinámico del cuerpo del modal. |
+| `OnAccept` | `EventCallback` | Se dispara al confirmar la acción. |
+| `OnCancel` | `EventCallback` | Se dispara al cancelar o cerrar sin guardar. |
 
-## Ejemplo de uso en el componente padre
+## Estructura del proyecto
+
+- `Shared/Modal.razor`: implementación del componente modal.
+- `Pages/Home.razor`: ejemplo de integración con estado local y eventos.
+
+## Ejemplo de uso
 
 ```razor
 @page "/"
 
-<button @onclick="AbrirModal">Ingresar nombre</button>
+<button class="btn btn-primary" @onclick="AbrirModal">Ingresar nombre</button>
 
 @if (!string.IsNullOrEmpty(nombreGuardado))
 {
-    <p>Hola, @nombreGuardado</p>
+    <p class="mt-3">Hola, <strong>@nombreGuardado</strong></p>
 }
 
-<Modal @bind-IsVisible="mostrarModal" 
-    OnAccept="Modal_OnAccept" 
-    OnCancel="Modal_OnCancel">
-
+<Modal @bind-IsVisible="mostrarModal" OnAccept="Modal_OnAccept" OnCancel="Modal_OnCancel">
     <input type="text"
+           class="form-control"
            @bind="nombreIngresado"
            @bind:event="oninput"
            placeholder="Escribí tu nombre..." />
 </Modal>
 
 @code {
-    private bool mostrarModal = false;
+    private bool mostrarModal;
     private string nombreIngresado = string.Empty;
     private string nombreGuardado = string.Empty;
 
@@ -50,12 +59,12 @@ Componente de ventana modal reutilizable para Blazor, basado en el tutorial **«
 
     private void Modal_OnAccept()
     {
-        //Ejemplo: Persistir en base de datos
+        // Ejemplo: persistir en base de datos o API
         nombreGuardado = nombreIngresado;
     }
 
     private void Modal_OnCancel()
     {
-        
+        // Se descartan los cambios temporales sin tocar nombreGuardado
     }
 }
